@@ -1,0 +1,240 @@
+---
+// Interaktive Übersicht der 20 proteinogenen Aminosäuren.
+// Daten: src/data/aminosaeuren.ts
+import { aminosaeuren, klassen } from '../data/aminosaeuren';
+
+const filter = [
+  { id: 'alle', label: `Alle (${aminosaeuren.length})` },
+  ...Object.entries(klassen).map(([id, label]) => ({
+    id,
+    label: `${label} (${aminosaeuren.filter((a) => a.klasse === id).length})`,
+  })),
+];
+---
+
+<div class="amino not-content" data-amino>
+  <div class="amino-filter" role="group" aria-label="Nach Gruppe filtern">
+    {
+      filter.map((f, i) => (
+        <button type="button" class="amino-chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.id !== 'alle' && <span class="amino-dot" data-klasse={f.id} />}
+          {f.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="amino-grid">
+    {
+      aminosaeuren.map((a, i) => (
+        <button
+          type="button"
+          class="amino-tile"
+          style={`--i:${i}`}
+          data-klasse={a.klasse}
+          data-name={a.name}
+          data-kuerzel={a.kuerzel}
+          data-gruppe={klassen[a.klasse]}
+          data-seitenkette={a.seitenkette}
+          data-rolle={a.rolle}
+          aria-pressed="false"
+        >
+          <span class="amino-letter">{a.buchstabe}</span>
+          <span class="amino-code">{a.kuerzel}</span>
+          <span class="amino-name">{a.name}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="amino-detail" aria-live="polite">
+    <p class="amino-hint">Tippe auf eine Aminosäure, um zu sehen, wofür der Körper sie braucht.</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-amino]').forEach((root) => {
+    const chips = root.querySelectorAll<HTMLButtonElement>('.amino-chip');
+    const tiles = root.querySelectorAll<HTMLButtonElement>('.amino-tile');
+    const detail = root.querySelector<HTMLElement>('.amino-detail')!;
+
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter!;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        tiles.forEach((t) => t.classList.toggle('is-dim', f !== 'alle' && t.dataset.klasse !== f));
+      }),
+    );
+
+    tiles.forEach((tile) =>
+      tile.addEventListener('click', () => {
+        tiles.forEach((t) => t.setAttribute('aria-pressed', String(t === tile)));
+        const d = tile.dataset;
+        detail.replaceChildren();
+        const card = document.createElement('div');
+        card.className = 'amino-card';
+        card.dataset.klasse = d.klasse;
+        const h = document.createElement('strong');
+        h.textContent = `${d.name} (${d.kuerzel})`;
+        const meta = document.createElement('span');
+        meta.className = 'amino-meta';
+        meta.textContent = `${d.gruppe} · Seitenkette: ${d.seitenkette}`;
+        const p = document.createElement('p');
+        p.textContent = d.rolle!;
+        card.append(h, meta, p);
+        detail.append(card);
+      }),
+    );
+  });
+</script>
+
+<style>
+  .amino {
+    margin-block: 1.5rem;
+  }
+  .amino-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .amino-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .amino-chip[aria-pressed='true'] {
+    background: var(--sl-color-text-accent);
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-black);
+  }
+  .amino-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--k);
+  }
+  .amino-chip[aria-pressed='true'] .amino-dot {
+    background: currentColor;
+  }
+  [data-klasse='essenziell'] {
+    --k: var(--hb-essenziell);
+  }
+  [data-klasse='bedingt'] {
+    --k: var(--hb-bedingt);
+  }
+  [data-klasse='nicht'] {
+    --k: var(--hb-nicht);
+  }
+
+  .amino-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+    gap: 0.5rem;
+  }
+  .amino-tile {
+    display: grid;
+    gap: 0.1rem;
+    justify-items: start;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-top: 4px solid var(--k);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    text-align: left;
+    cursor: pointer;
+    opacity: 0;
+    animation: amino-in 0.45s ease-out forwards;
+    animation-delay: calc(var(--i) * 35ms);
+    transition:
+      transform 0.2s,
+      opacity 0.3s,
+      box-shadow 0.2s,
+      filter 0.3s;
+  }
+  .amino-tile:hover,
+  .amino-tile:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--sl-shadow-md);
+  }
+  .amino-tile[aria-pressed='true'] {
+    border-color: var(--k);
+    box-shadow: 0 0 0 2px var(--k);
+  }
+  .amino-tile.is-dim {
+    opacity: 0.25 !important;
+    filter: grayscale(1);
+    transform: scale(0.96);
+  }
+  .amino-letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--k);
+  }
+  .amino-code {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .amino-name {
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .amino-detail {
+    min-height: 6.5rem;
+    margin-top: 1rem;
+  }
+  .amino-hint {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .amino-detail :global(.amino-card) {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border-inline-start: 4px solid var(--k);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    animation: amino-in 0.3s ease-out;
+  }
+  .amino-detail :global(.amino-meta) {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .amino-detail :global(.amino-card p) {
+    margin: 0.25rem 0 0;
+  }
+
+  @keyframes amino-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .amino-tile,
+    .amino-detail :global(.amino-card) {
+      animation: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+</style>

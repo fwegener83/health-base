@@ -1,0 +1,11 @@
+/* Evidenz-Badges und gemeinsame Farben der Visualisierungen */
+:root {
+  --hb-essenziell: #b4530a;
+  --hb-bedingt: #6d4bc4;
+  --hb-nicht: #0b7285;
+}
+:root[data-theme='dark'] {
+  --hb-essenziell: #f2a65a;
+  --hb-bedingt: #b9a3f5;
+  --hb-nicht: #66c9d9;
+}

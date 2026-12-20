@@ -1,0 +1,38 @@
+---
+title: Health Base
+description: Persönliche Wissensbasis zu Ernährung und Gesundheit – mit Quellen und Evidenzeinordnung.
+template: splash
+hero:
+  tagline: Was ich über Ernährung und Gesundheit gelernt habe – verständlich aufbereitet, mit Quellen und einer ehrlichen Einordnung, wie gut etwas belegt ist.
+  actions:
+    - text: Aminosäuren entdecken
+      link: /health-base/aminosaeuren/ueberblick/
+      icon: right-arrow
+    - text: Wie diese Seite arbeitet
+      link: /health-base/ueber/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard
+    title="Aminosäuren"
+    description="Die 20 Bausteine unserer Proteine: welche es gibt und wofür der Körper sie braucht."
+    href="/health-base/aminosaeuren/ueberblick/"
+  />
+  <LinkCard
+    title="Omega-3-Fettsäuren"
+    description="ALA, EPA, DHA: Was gut belegt ist, was nicht – auch mit Blick auf Multiple Sklerose."
+    href="/health-base/fettsaeuren/omega-3/"
+  />
+</CardGrid>
+
+<CardGrid>
+  <Card title="Evidenz statt Versprechen" icon="approve-check">
+    Jede Gesundheitsaussage trägt eine Einstufung, wie belastbar sie ist.
+  </Card>
+  <Card title="Kein Ersatz für ärztlichen Rat" icon="information">
+    Die Seite sammelt Wissen. Sie stellt keine Diagnosen und gibt keine Therapieempfehlungen.
+  </Card>
+</CardGrid>
