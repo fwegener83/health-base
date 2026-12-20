@@ -1,0 +1,18 @@
+---
+// Einheitliche Kennzeichnung, wie belastbar eine Aussage ist.
+// Skala ist auf der Seite "Über diese Wissensbasis" erklärt.
+import { Badge } from '@astrojs/starlight/components';
+
+interface Props {
+  stufe: 'stark' | 'mittel' | 'schwach' | 'unklar';
+}
+const { stufe } = Astro.props;
+const map = {
+  stark: { text: 'Evidenz: stark', variant: 'success' },
+  mittel: { text: 'Evidenz: mittel', variant: 'note' },
+  schwach: { text: 'Evidenz: schwach', variant: 'caution' },
+  unklar: { text: 'Evidenz: unklar / widersprüchlich', variant: 'danger' },
+} as const;
+---
+
+<Badge text={map[stufe].text} variant={map[stufe].variant} />
